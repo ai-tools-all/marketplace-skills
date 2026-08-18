@@ -1,0 +1,237 @@
+#!/usr/bin/env -S uv run --quiet --with pypdf --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pypdf>=5.0"]
+# ///
+"""
+pdf2up — impose a PDF 2-up: two source pages side by side on one landscape sheet.
+
+Examples:
+  pdf2up book.pdf                                  # -> "book 2up.pdf"
+  pdf2up book.pdf out.pdf --paper a4               # fit onto A4 landscape
+  pdf2up book.pdf --trim 34 --margin-left 36       # crop page whitespace, add a binding margin
+  pdf2up book.pdf --trim 34,34,32,24 --divider
+  pdf2up book.pdf --pages 1-100 --rtl
+
+--trim crops whitespace off each SOURCE page (this is what shrinks the middle gap,
+since the gap is the two facing pages' inner margins added together).
+--margin adds space around the finished SHEET. Both take "N" or "L,R,T,B".
+"""
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from pypdf import PdfReader, PdfWriter, Transformation
+from pypdf.generic import DecodedStreamObject, RectangleObject
+
+PAPERS = {  # portrait points; used landscape (w,h swapped)
+    "a4":      (595.276, 841.890),
+    "a3":      (841.890, 1190.551),
+    "letter":  (612.0, 792.0),
+    "legal":   (612.0, 1008.0),
+    "tabloid": (792.0, 1224.0),
+}
+
+
+def parse_sides(spec, default=0.0):
+    """'12' -> (12,12,12,12);  '10,10,6,4' -> (L,R,T,B)."""
+    if spec is None:
+        return [default] * 4
+    parts = [float(x) for x in str(spec).replace(" ", "").split(",") if x != ""]
+    if len(parts) == 1:
+        return parts * 4
+    if len(parts) == 2:                      # LR, TB
+        return [parts[0], parts[0], parts[1], parts[1]]
+    if len(parts) == 4:
+        return parts
+    raise SystemExit(f"pdf2up: expected 1, 2 or 4 values, got {spec!r}")
+
+
+def parse_pages(spec, total):
+    """'1-10,15,20-' -> zero-based index list."""
+    if not spec:
+        return list(range(total))
+    out = []
+    for chunk in spec.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if "-" in chunk:
+            a, _, b = chunk.partition("-")
+            start = int(a) if a.strip() else 1
+            end = int(b) if b.strip() else total
+        else:
+            start = end = int(chunk)
+        out.extend(range(max(1, start) - 1, min(total, end)))
+    return out
+
+
+def page_geometry(page, trim):
+    """Trim the page and return (width, height, transform-to-origin), upright.
+
+    The trim is written to the page's cropbox: pypdf clips a merged page to its
+    cropbox, so this both sizes the page and stops cropped-off content (stray
+    footers, watermarks) from spilling into the neighbouring page or the margins.
+    """
+    box = page.cropbox if page.cropbox else page.mediabox
+    rot = int(page.get("/Rotate", 0) or 0) % 360
+    if rot not in (0, 90, 180, 270):
+        rot = 0
+    # trims are given for the page as displayed; map them onto its own axes
+    pl, pr, pt, pb = {
+        0:   trim,
+        90:  (trim[2], trim[3], trim[1], trim[0]),
+        180: (trim[1], trim[0], trim[3], trim[2]),
+        270: (trim[3], trim[2], trim[0], trim[1]),
+    }[rot]
+
+    left, bottom = float(box.left) + pl, float(box.bottom) + pb
+    right, top = float(box.right) - pr, float(box.top) - pt
+    if right <= left or top <= bottom:
+        return 0.0, 0.0, None
+    page.cropbox = RectangleObject((left, bottom, right, top))
+
+    w0, h0 = right - left, top - bottom
+    t = Transformation().translate(-left, -bottom)
+    if rot == 90:
+        return h0, w0, t.rotate(-90).translate(0, w0)
+    if rot == 180:
+        return w0, h0, t.rotate(180).translate(w0, h0)
+    if rot == 270:
+        return h0, w0, t.rotate(90).translate(h0, 0)
+    return w0, h0, t
+
+
+def append_ops(page, ops):
+    """Append raw PDF operators to a page's content stream."""
+    cs = page.get_contents()
+    data = cs.get_data() if cs is not None else b""
+    st = DecodedStreamObject()
+    st.set_data(data + b"\n" + ops.encode())
+    page.replace_contents(st)
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        prog="pdf2up",
+        description="Impose a PDF 2-up (two pages side by side, landscape).",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    ap.add_argument("input", type=Path)
+    ap.add_argument("output", type=Path, nargs="?",
+                    help='default: "<input> 2up.pdf" next to the input')
+    ap.add_argument("--paper", default="auto",
+                    help="auto (default: sheet sized to fit, zero scaling) or "
+                         "a4/a3/letter/legal/tabloid, or WxH in points")
+    ap.add_argument("--trim", default="0",
+                    help="crop off each SOURCE page: N or L,R,T,B (points). "
+                         "This is what closes the middle gap.")
+    ap.add_argument("--margin", default="0",
+                    help="margin around the SHEET: N or L,R,T,B (points)")
+    ap.add_argument("--margin-left", type=float, help="override left sheet margin")
+    ap.add_argument("--margin-right", type=float, help="override right sheet margin")
+    ap.add_argument("--margin-top", type=float, help="override top sheet margin")
+    ap.add_argument("--margin-bottom", type=float, help="override bottom sheet margin")
+    ap.add_argument("--gutter", type=float, default=0.0,
+                    help="extra space between the two pages (default 0)")
+    ap.add_argument("--divider", action="store_true",
+                    help="draw a hairline down the middle (fold/cut guide)")
+    ap.add_argument("--rtl", action="store_true",
+                    help="right-to-left: first page of a pair goes on the right")
+    ap.add_argument("--pages", default="", help="page range, e.g. 1-100,150,200-")
+    ap.add_argument("--password", default="", help="password for encrypted input")
+    ap.add_argument("--no-optimize", action="store_true",
+                    help="skip the qpdf recompression pass (imposition bloats files ~10x)")
+    args = ap.parse_args()
+
+    src = args.input.expanduser()
+    if not src.is_file():
+        sys.exit(f"pdf2up: no such file: {src}")
+    out = (args.output or src.with_name(f"{src.stem} 2up.pdf")).expanduser()
+
+    trim = parse_sides(args.trim)
+    ml, mr, mt, mb = parse_sides(args.margin)
+    for name, i in (("margin_left", 0), ("margin_right", 1),
+                    ("margin_top", 2), ("margin_bottom", 3)):
+        v = getattr(args, name)
+        if v is not None:
+            (ml, mr, mt, mb)  # noqa - readability
+            vals = [ml, mr, mt, mb]
+            vals[i] = v
+            ml, mr, mt, mb = vals
+
+    reader = PdfReader(str(src))
+    if reader.is_encrypted and reader.decrypt(args.password) == 0:
+        sys.exit("pdf2up: could not decrypt — pass --password")
+
+    idxs = parse_pages(args.pages, len(reader.pages))
+    if not idxs:
+        sys.exit("pdf2up: no pages selected")
+
+    writer = PdfWriter()
+    g = args.gutter
+    sw = sh = 0.0
+
+    for i in range(0, len(idxs), 2):
+        pair = [reader.pages[j] for j in idxs[i:i + 2]]
+        geos = [page_geometry(p, trim) for p in pair]
+
+        if args.paper == "auto":
+            sw = max(w for w, _, _ in geos) * 2 + ml + mr + g
+            sh = max(h for _, h, _ in geos) + mt + mb
+        elif args.paper.lower() in PAPERS:
+            ph, pw = PAPERS[args.paper.lower()]      # landscape
+            sw, sh = pw, ph
+        elif "x" in args.paper.lower():
+            a, _, b = args.paper.lower().partition("x")
+            sw, sh = float(a), float(b)
+        else:
+            sys.exit(f"pdf2up: unknown paper {args.paper!r}")
+
+        sheet = writer.add_blank_page(sw, sh)
+        slot_w = (sw - ml - mr - g) / 2
+        slot_h = sh - mt - mb
+
+        order, geo = (pair[::-1], geos[::-1]) if args.rtl else (pair, geos)
+
+        for slot, (page, (w, h, base)) in enumerate(zip(order, geo)):
+            if w <= 0 or h <= 0:
+                continue
+            s = min(slot_w / w, slot_h / h)
+            x0 = ml + slot * (slot_w + g) + (slot_w - w * s) / 2
+            y0 = mb + (slot_h - h * s) / 2
+            sheet.merge_transformed_page(page, base.scale(s, s).translate(x0, y0), over=True)
+
+        if args.divider:
+            x = sw / 2
+            append_ops(sheet, f"q 0.6 G 0.4 w [3 3] 0 d "
+                              f"{x:.2f} {mb:.2f} m {x:.2f} {sh - mt:.2f} l S Q")
+
+        sheet.mediabox = RectangleObject((0, 0, sw, sh))
+
+    writer.add_metadata({"/Producer": "pdf2up", "/Title": src.stem})
+    with open(out, "wb") as fh:
+        writer.write(fh)
+
+    # Imposition duplicates fonts/resources per sheet; qpdf squeezes it back down.
+    qpdf = shutil.which("qpdf")
+    if qpdf and not args.no_optimize:
+        tmp = out.with_suffix(".pdf2up-tmp")
+        r = subprocess.run([qpdf, "--object-streams=generate", "--recompress-flate",
+                            "--compression-level=9", str(out), str(tmp)],
+                           capture_output=True)
+        if r.returncode in (0, 3) and tmp.exists() and tmp.stat().st_size:
+            tmp.replace(out)
+        else:
+            tmp.unlink(missing_ok=True)
+
+    print(f"{len(idxs)} pages -> {len(writer.pages)} sheets "
+          f"({sw:.0f} x {sh:.0f} pt, {out.stat().st_size / 1e6:.1f} MB)")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()
