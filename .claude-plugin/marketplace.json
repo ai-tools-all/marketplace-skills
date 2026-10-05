@@ -43,6 +43,11 @@
       "name": "optmem",
       "source": "./plugins/optmem",
       "description": "Permanent, append-only memory for AI agents — project-local memory that survives sessions, compaction, and model/vendor changes. One Python file, no dependencies."
+    },
+    {
+      "name": "pstack",
+      "source": "./plugins/pstack",
+      "description": "poteto's engineering stack (vendored from cursor/plugins) — /poteto-mode with 23 playbooks plus principle, review, investigation, and verification skills for rigorous, parallelizable agent work."
     }
   ]
 }
