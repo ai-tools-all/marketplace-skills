@@ -2,9 +2,8 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: 'chore(pstack): bump to 0.15.28, sync guide with create-formal-verification-skill
-        (#724)...'
-      sha: d457567332aa6989e753ea289f30ea2bfbc80bc0
+      commitTitle: 'Merge pull request #1500 from cursor/add-podtyper-plugin...'
+      sha: 8b41f6814e682e6c9614ab8537724a0dc72bdc3a
     path: .
   path: plugins/pstack
 - contents:
@@ -14,13 +13,13 @@ directories:
       tags:
       - evals--v0.3.1-9-g80d5f7b
     path: .
-  path: evals-skills
+  path: vendor/evals-skills
 - contents:
   - git:
-      commitTitle: Add companion identifier APIs to ontology-term-resolution (#262)...
-      sha: c1ed16d97dd61ff50a3bd46dd353e4a55fd77f34
+      commitTitle: 'chore: update security scan report [skip ci]'
+      sha: 06ce43d059369d7e1d7c3dad9f9df57c120f9368
       tags:
-      - v2.69.0-3-gc1ed16d9
+      - v2.72.0-11-g06ce43d0
     path: .
-  path: scientific-agent-skills
+  path: vendor/scientific-agent-skills
 kind: LockConfig
