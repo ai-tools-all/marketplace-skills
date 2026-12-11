@@ -2,3 +2,12 @@ node_modules/
 .DS_Store
 *.log
 skill-utils/target/
+.vendir-tmp*/
+local/scientific-agent-skills/.venv/
+local/scientific-agent-skills/.cache/
+local/scientific-agent-skills/.state/
+local/scientific-agent-skills/uv.lock
+local/scientific-agent-skills/codedb.snapshot
+
+# runtime data, venvs, caches
+local/

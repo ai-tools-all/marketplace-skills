@@ -1,12 +1,11 @@
 ---
 name: doc
-description: Create and manage structured documentation — experiments, plans, findings, checkpoints, research, learnings. Config-driven, parallel-safe.
-argument-hint: "[start|expt|plan|finding|ckpt|research|review|tasks|learn|list|status|resume] [args]"
-allowed-tools: Bash(bash ${AGENTS_SKILLS_DIR}/scripts/*), Read, Write, Glob, Grep
+description: Create and manage structured documentation for experiments, plans, findings, checkpoints, research, reviews, tasks, decisions, and reusable learnings. Use for durable project memory, resumable investigations, evidence-tracked execution, uncertainty analysis, and parallel worktree workflows.
+allowed-tools: Bash Read Write Glob Grep
 license: Apache-2.0
 metadata:
   author: Sagar Sarkale
-  version: "1.0"
+  version: "1.2"
 ---
 
 # Documentation Skill
@@ -32,6 +31,25 @@ Config-driven documentation scaffolding. Config lives inside the skill at `confi
 
 **`start` = scaffold docs/ + create experiment.** Use this when beginning new work.
 **`expt` = create experiment only.** Use when docs/ already exists.
+
+## Execution loops and worktrees
+
+For multi-step work with hypotheses, measurable checks, competing approaches, or
+parallel branches, read [references/execution-loop.md](references/execution-loop.md).
+It explains how plans, findings, reviews, checkpoints, and learnings form an
+evidence-backed execution loop.
+
+For a consequential decision with several plausible futures or a real tradeoff,
+read [references/decision-deliberation.md](references/decision-deliberation.md).
+It combines scenario branching with a small set of deliberately different
+decision lenses, then records robust actions and observable decision triggers.
+
+The scripts are linked-worktree aware. They resolve the root of the checkout in
+which they are run and write to that checkout's configured `docs/` tree. Run a
+command from the worktree whose branch should own the document. Parallel
+candidates should use separate worktrees so their artifacts and documentation do
+not collide; record the worktree, branch, and commit in the document body when
+that provenance matters.
 
 ## Agent Behavior — READ THIS
 
@@ -155,6 +173,10 @@ standalone `/to-spec` and `/to-tickets` skills used to.
 ## Setup
 
 `/doc start my-investigation` — that's it. Scaffolds docs/ and creates the first experiment.
+
+In a linked git worktree, the same command scaffolds documentation in that
+worktree. It does not redirect writes to the primary checkout or git common
+directory.
 
 To customize folder structure, naming, or frontmatter: edit `config/defaults.yaml`
 inside the skill. It's read by `scripts/_yaml.py` (stdlib only — no PyYAML).

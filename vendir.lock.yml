@@ -1,0 +1,26 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+- contents:
+  - git:
+      commitTitle: 'chore(pstack): bump to 0.15.28, sync guide with create-formal-verification-skill
+        (#724)...'
+      sha: d457567332aa6989e753ea289f30ea2bfbc80bc0
+    path: .
+  path: plugins/pstack
+- contents:
+  - git:
+      commitTitle: 'Merge pull request #17 from rhiever/add-write-code-eval...'
+      sha: 80d5f7b0127c7572ed9e9339937adbfd7240ffeb
+      tags:
+      - evals--v0.3.1-9-g80d5f7b
+    path: .
+  path: evals-skills
+- contents:
+  - git:
+      commitTitle: Add companion identifier APIs to ontology-term-resolution (#262)...
+      sha: c1ed16d97dd61ff50a3bd46dd353e4a55fd77f34
+      tags:
+      - v2.69.0-3-gc1ed16d9
+    path: .
+  path: scientific-agent-skills
+kind: LockConfig

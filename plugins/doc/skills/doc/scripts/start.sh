@@ -13,7 +13,9 @@ while IFS= read -r path; do
   dir="$DOCS_ROOT/$path"
   [[ ! -d "$dir" ]] && mkdir -p "$dir"
 done < <(cfg_tree "structure")
-find "$DOCS_ROOT" -type d -empty -exec touch {}/.gitkeep \;
+while IFS= read -r -d '' empty_dir; do
+  touch "$empty_dir/.gitkeep"
+done < <(find "$DOCS_ROOT" -type d -empty -print0)
 
 # Create experiment
 DIR_NAME="$(create_experiment "$NAME")"

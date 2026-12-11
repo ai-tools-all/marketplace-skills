@@ -20,11 +20,6 @@
       "description": "Consult the team registry to surface warnings, proven configurations, and shortcuts relevant to the current task."
     },
     {
-      "name": "thermo-nuclear-code-quality-review",
-      "source": "./plugins/thermo-nuclear-code-quality-review",
-      "description": "Brutal, high-conviction architectural audit focusing on maintainability, the 1k-line rule, spaghetti logic, and code-judo. Protects against slop."
-    },
-    {
       "name": "doc",
       "source": "./plugins/doc",
       "description": "Create and manage structured documentation — experiments, plans, findings, checkpoints, research, per-spec task trackers, and learnings. Config-driven, parallel-safe."
@@ -35,19 +30,19 @@
       "description": "Add a recurring reminder or background job (\"loop\") to the qdb loops subsystem from the CLI — the serve → add → list flow, schedule forms, kinds, and gateway delivery."
     },
     {
-      "name": "bro",
-      "source": "./plugins/bro",
-      "description": "Re-explain the previous assistant message in plain language — use /bro when the last reply was too dense or jargon-heavy."
-    },
-    {
       "name": "optmem",
       "source": "./plugins/optmem",
       "description": "Permanent, append-only memory for AI agents — project-local memory that survives sessions, compaction, and model/vendor changes. One Python file, no dependencies."
     },
     {
+      "name": "feynman",
+      "source": "./plugins/feynman",
+      "description": "Research harness skills — deep research, literature review, paper code audits, replication, ML training recipes, Modal/Docker compute, session logs and search. Bundles 19 skills plus prompt templates."
+    },
+    {
       "name": "pstack",
       "source": "./plugins/pstack",
-      "description": "poteto's engineering stack (vendored from cursor/plugins) — /poteto-mode with 23 playbooks plus principle, review, investigation, and verification skills for rigorous, parallelizable agent work."
+      "description": "poteto's engineering stack (vendored from cursor/plugins) — /poteto-mode plus principle, review, investigation, and verification skills for rigorous, parallelizable agent work."
     }
   ]
 }

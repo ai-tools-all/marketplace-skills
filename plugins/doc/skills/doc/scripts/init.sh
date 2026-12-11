@@ -21,7 +21,9 @@ while IFS= read -r path; do
 done < <(cfg_tree "structure")
 
 # .gitkeep in empty dirs
-find "$DOCS_ROOT" -type d -empty -exec touch {}/.gitkeep \;
+while IFS= read -r -d '' empty_dir; do
+  touch "$empty_dir/.gitkeep"
+done < <(find "$DOCS_ROOT" -type d -empty -print0)
 
 echo "Docs skeleton ready."
 

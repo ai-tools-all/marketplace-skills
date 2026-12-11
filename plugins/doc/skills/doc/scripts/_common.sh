@@ -6,13 +6,15 @@ SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CONFIG_FILE="$SKILL_DIR/config/defaults.yaml"
 YAML_PY="$SKILL_DIR/scripts/_yaml.py"
 
-# Find repo root (walk up to find .git)
+# Find the root of the current checkout. `git rev-parse --show-toplevel` returns
+# the linked worktree root rather than the shared git-common-dir, so docs stay
+# with the branch where the command is run.
 find_repo_root() {
-  local dir="$PWD"
-  while [[ "$dir" != "/" ]]; do
-    [[ -d "$dir/.git" ]] && echo "$dir" && return
-    dir="$(dirname "$dir")"
-  done
+  local root
+  if root="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null)"; then
+    printf '%s\n' "$root"
+    return
+  fi
   echo "ERROR: not inside a git repo" >&2
   exit 1
 }

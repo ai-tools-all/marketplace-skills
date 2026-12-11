@@ -1,0 +1,49 @@
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+minimumRequiredVersion: 0.46.3
+
+directories:
+  - path: plugins/pstack
+    permissions: 0755
+    contents:
+      - path: .
+        git:
+          url: https://github.com/cursor/plugins
+          ref: origin/main
+        newRootPath: harness/pstack/claude-code
+        excludePaths:
+          - .git
+          - .git/**/*
+        # Local Claude skill paths and Codex symlink instructions.
+        ignorePaths:
+          - docs/guide/01-setup.md
+          - docs/guide/06-verify-and-ship.md
+          - skills/create-verification-skill/SKILL.md
+          - skills/maintain-verification-skill/SKILL.md
+
+  - path: evals-skills
+    permissions: 0755
+    contents:
+      - path: .
+        git:
+          url: https://github.com/ai-evals-course/evals-skills
+          ref: origin/main
+        excludePaths:
+          - .git
+          - .git/**/*
+        ignorePaths:
+          - SOURCE.md
+          - references/README.md
+          - references/hamel-field-guide.html
+          - references/hamel-field-guide.md
+
+  - path: scientific-agent-skills
+    permissions: 0755
+    contents:
+      - path: .
+        git:
+          url: https://github.com/K-Dense-AI/scientific-agent-skills
+          ref: origin/main
+        excludePaths:
+          - .git
+          - .git/**/*
