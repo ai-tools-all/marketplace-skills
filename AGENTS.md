@@ -37,13 +37,17 @@ The managed imports are:
 | Local directory | Upstream | Imported directory |
 | --- | --- | --- |
 | `plugins/pstack` | `cursor/plugins` | `harness/pstack/claude-code` |
-| `evals-skills` | `ai-evals-course/evals-skills` | Repository root |
-| `scientific-agent-skills` | `K-Dense-AI/scientific-agent-skills` | Repository root |
+| `vendor/evals-skills` | `ai-evals-course/evals-skills` | Repository root |
+| `vendor/scientific-agent-skills` | `K-Dense-AI/scientific-agent-skills` | Repository root |
 
 All three imports track `main`. The initial lockfile records the snapshots already present, so setup does not upgrade them.
-`evals-skills/SOURCE.md` records its original import. Use the lockfile for the current upstream revision.
+`vendor/evals-skills/SOURCE.md` records its original import. Use the lockfile for the current upstream revision.
 The adapted engineering suite, OptMem, and other unlisted skills remain locally maintained.
-Scientific-agent-skills contains only upstream files. Keep its local additions under `local/scientific-agent-skills/`.
+`vendor/scientific-agent-skills` contains only upstream files. Keep its local additions under `local/scientific-agent-skills/`.
+
+Local, hand-authored work lives in `plugins/<plugin>/skills/<skill>/` and is registered in
+`.claude-plugin/marketplace.json`. Upstream imports live under `vendor/` and are never copied
+into `plugins/`.
 
 ### Update imports
 
@@ -87,7 +91,7 @@ When updating these imports, compare the protected instruction files with upstre
 
 ### Use the scientific environment and local doc skill
 
-Local additions live outside `scientific-agent-skills/`:
+Local additions live outside `vendor/scientific-agent-skills/`:
 
 - `local/scientific-agent-skills/.venv/` contains the Python environment.
 - `local/scientific-agent-skills/skills/doc` links to `plugins/doc/skills/doc`.
@@ -103,7 +107,7 @@ local/scientific-agent-skills/.venv/bin/python -B local/scientific-agent-skills/
 Run the scientific repository's structural checks without writing caches into the import:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 local/scientific-agent-skills/.venv/bin/python -B -m pytest -p no:cacheprovider scientific-agent-skills/tests/_meta -q
+PYTHONDONTWRITEBYTECODE=1 local/scientific-agent-skills/.venv/bin/python -B -m pytest -p no:cacheprovider vendor/scientific-agent-skills/tests/_meta -q
 ```
 
 Install packages into the external environment with `uv pip install --python local/scientific-agent-skills/.venv/bin/python <package>`.

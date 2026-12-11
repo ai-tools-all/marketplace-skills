@@ -21,7 +21,7 @@ directories:
           - skills/create-verification-skill/SKILL.md
           - skills/maintain-verification-skill/SKILL.md
 
-  - path: evals-skills
+  - path: vendor/evals-skills
     permissions: 0755
     contents:
       - path: .
@@ -37,7 +37,7 @@ directories:
           - references/hamel-field-guide.html
           - references/hamel-field-guide.md
 
-  - path: scientific-agent-skills
+  - path: vendor/scientific-agent-skills
     permissions: 0755
     contents:
       - path: .

@@ -12,7 +12,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPORTS = ("plugins/pstack", "evals-skills", "scientific-agent-skills")
+IMPORTS = ("plugins/pstack", "vendor/evals-skills", "vendor/scientific-agent-skills")
 
 
 def snapshot(root):
