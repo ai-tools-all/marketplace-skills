@@ -1,0 +1,7 @@
+{
+  "name": "greptile-bugs-db",
+  "description": "Record, update and query Greptile PR findings in the qdb bugs-greptile SQLite database.",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

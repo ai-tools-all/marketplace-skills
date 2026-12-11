@@ -1,0 +1,7 @@
+{
+  "name": "writing-technical",
+  "description": "Bottom-line-first, objective technical and benchmark writing style.",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

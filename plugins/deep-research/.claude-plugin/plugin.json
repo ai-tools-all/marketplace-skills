@@ -1,0 +1,7 @@
+{
+  "name": "deep-research",
+  "description": "MECE-decomposed parallel deep research: fan out web-research agents, iterate, synthesise a cited brief.",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

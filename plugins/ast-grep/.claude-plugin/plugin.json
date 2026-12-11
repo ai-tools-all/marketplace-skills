@@ -1,0 +1,7 @@
+{
+  "name": "ast-grep",
+  "description": "Structural search and rewriting with ast-grep: writing, reviewing, debugging and applying rules and codemods.",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

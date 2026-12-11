@@ -1,0 +1,7 @@
+{
+  "name": "pdf",
+  "description": "PDF tooling: two-up imposition via the bundled pdf2up script.",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

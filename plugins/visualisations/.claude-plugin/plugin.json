@@ -1,0 +1,7 @@
+{
+  "name": "visualisations",
+  "description": "Analytical design, sparklines and layering for data visualisation (Tufte-derived).",
+  "version": "1.0.0",
+  "author": { "name": "Abhishek Tripathi" },
+  "skills": "./skills/"
+}

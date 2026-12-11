@@ -5,14 +5,9 @@
   },
   "plugins": [
     {
-      "name": "bug-detective",
-      "source": "./plugins/bug-detective",
-      "description": "Systematically debug issues with step-by-step troubleshooting approaches."
-    },
-    {
-      "name": "retrospective",
-      "source": "./plugins/retrospective",
-      "description": "Adds a /retrospective command that captures session learnings and prepares a Skill PR to the team registry."
+      "name": "add-a-loop",
+      "source": "./plugins/add-a-loop",
+      "description": "Add a recurring reminder or background job (\"loop\") to the qdb loops subsystem from the CLI \u2014 the serve \u2192 add \u2192 list flow, schedule forms, kinds, and gateway delivery."
     },
     {
       "name": "advise",
@@ -20,29 +15,64 @@
       "description": "Consult the team registry to surface warnings, proven configurations, and shortcuts relevant to the current task."
     },
     {
+      "name": "ast-grep",
+      "source": "./plugins/ast-grep",
+      "description": "Structural search and rewriting with ast-grep: writing, reviewing, debugging and applying rules and codemods."
+    },
+    {
+      "name": "bug-detective",
+      "source": "./plugins/bug-detective",
+      "description": "Systematically debug issues with step-by-step troubleshooting approaches."
+    },
+    {
+      "name": "deep-research",
+      "source": "./plugins/deep-research",
+      "description": "MECE-decomposed parallel deep research: fan out web-research agents, iterate, synthesise a cited brief."
+    },
+    {
       "name": "doc",
       "source": "./plugins/doc",
-      "description": "Create and manage structured documentation — experiments, plans, findings, checkpoints, research, per-spec task trackers, and learnings. Config-driven, parallel-safe."
-    },
-    {
-      "name": "add-a-loop",
-      "source": "./plugins/add-a-loop",
-      "description": "Add a recurring reminder or background job (\"loop\") to the qdb loops subsystem from the CLI — the serve → add → list flow, schedule forms, kinds, and gateway delivery."
-    },
-    {
-      "name": "optmem",
-      "source": "./plugins/optmem",
-      "description": "Permanent, append-only memory for AI agents — project-local memory that survives sessions, compaction, and model/vendor changes. One Python file, no dependencies."
+      "description": "Create and manage structured documentation \u2014 experiments, plans, findings, checkpoints, research, per-spec task trackers, and learnings. Config-driven, parallel-safe."
     },
     {
       "name": "feynman",
       "source": "./plugins/feynman",
-      "description": "Research harness skills — deep research, literature review, paper code audits, replication, ML training recipes, Modal/Docker compute, session logs and search. Bundles 18 skills plus prompt templates."
+      "description": "Research harness skills \u2014 deep research, literature review, paper code audits, replication, ML training recipes, Modal/Docker compute, session logs and search. Bundles 17 skills plus prompt templates."
+    },
+    {
+      "name": "greptile-bugs-db",
+      "source": "./plugins/greptile-bugs-db",
+      "description": "Record, update and query Greptile PR findings in the qdb bugs-greptile SQLite database."
+    },
+    {
+      "name": "optmem",
+      "source": "./plugins/optmem",
+      "description": "Permanent, append-only memory for AI agents \u2014 project-local memory that survives sessions, compaction, and model/vendor changes. One Python file, no dependencies."
+    },
+    {
+      "name": "pdf",
+      "source": "./plugins/pdf",
+      "description": "PDF tooling: two-up imposition via the bundled pdf2up script."
     },
     {
       "name": "pstack",
       "source": "./plugins/pstack",
-      "description": "poteto's engineering stack (vendored from cursor/plugins) — /poteto-mode plus principle, review, investigation, and verification skills for rigorous, parallelizable agent work."
+      "description": "poteto's engineering stack (vendored from cursor/plugins) \u2014 /poteto-mode plus principle, review, investigation, and verification skills for rigorous, parallelizable agent work."
+    },
+    {
+      "name": "retrospective",
+      "source": "./plugins/retrospective",
+      "description": "Adds a /retrospective command that captures session learnings and prepares a Skill PR to the team registry."
+    },
+    {
+      "name": "visualisations",
+      "source": "./plugins/visualisations",
+      "description": "Analytical design, sparklines and layering for data visualisation (Tufte-derived)."
+    },
+    {
+      "name": "writing-technical",
+      "source": "./plugins/writing-technical",
+      "description": "Bottom-line-first, objective technical and benchmark writing style."
     }
   ]
 }
