@@ -1,6 +1,6 @@
 {
   "name": "feynman",
-  "description": "Research harness skills — deep research, literature review, paper code audits, replication, ML training recipes, Modal/Docker compute, session logs and search. Bundles 19 skills plus prompt templates.",
+  "description": "Research harness skills — deep research, literature review, paper code audits, replication, ML training recipes, Modal/Docker compute, session logs and search. Bundles 18 skills plus prompt templates.",
   "version": "1.0.0",
   "author": {
     "name": "Abhishek Tripathi"
